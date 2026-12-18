@@ -57,7 +57,7 @@ function rejectIf($condition, $message, $args = [])
         ]);
     }
 }
-function localTime($date, $format = 'd.m.Y H:i')
+function almaty($date, $format = 'd.m.Y H:i')
 {
     return Carbon::parse($date)->tz('Asia/Almaty')->format($format);
 }
