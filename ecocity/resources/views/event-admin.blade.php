@@ -13,7 +13,7 @@
     </form>
 @endif
 @if($event->status === 'done')
-    @php($editable = now()->lte(Carbon\Carbon::parse($event->ends)->addDays(7)))
+    @php $editable = now()->lte(Carbon\Carbon::parse($event->ends)->addDays(7)); @endphp
     <form method="post" action="{{ $path }}/attendance">
         @csrf
         <h2>Присутствие</h2>
