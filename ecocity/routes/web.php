@@ -3,8 +3,11 @@
 use App\AccountController;
 use App\Applications;
 use App\Catalog;
+use App\Directory;
 use App\EventAdmin;
+use App\Inbox;
 use App\Registrations;
+use App\Reports;
 use App\Teams;
 use Illuminate\Support\Facades\Route;
 
@@ -64,3 +67,18 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
 });
 Route::post('/events/{id}/{action}/{target?}', [Registrations::class, 'handle'])
     ->middleware('auth')->whereNumber(['id', 'target'])->whereIn('action', ['register', 'wait', 'cancel', 'remove']);
+Route::middleware('auth')->group(function () {
+    Route::view('/notifications', 'notifications');
+    Route::post('/notifications/{id?}', [Inbox::class, 'mark'])->whereNumber('id');
+    Route::get('/audit', [Inbox::class, 'audit'])->middleware('can:admin');
+});
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    Route::get('/users', [Directory::class, 'index']);
+    Route::get('/users/export.csv', [Directory::class, 'index']);
+    Route::post('/users/{id}/{action}', [Directory::class, 'change'])->whereIn('action', ['block', 'unblock']);
+});
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    Route::get('/reports', [Reports::class, 'index']);
+    Route::get('/reports/events/{id}.csv', [Reports::class, 'detail']);
+    Route::get('/reports/events/{id}', [Reports::class, 'detail'])->whereNumber('id');
+});
