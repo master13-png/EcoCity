@@ -82,6 +82,6 @@ class AccountController
         $preferences = rows('applications')->where('email', auth()->user()->email)
             ->where('status', 'yes')->first();
 
-        return view('account',compact('events','preferences'));
+        return view('account', compact('events', 'preferences'));
     }
 }
