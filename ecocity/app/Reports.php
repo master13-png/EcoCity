@@ -57,6 +57,6 @@ round(avg(if(events.status='done',coalesce(present,0),null))*100,1) as attendanc
                 $query->lazy()->map(fn ($p) => [$p->team, $p->name, is_null($p->present) ? '—' : ($p->present ? 'Да' : 'Нет')]));
         }
 
-        return view('report',['event' => $event, 'items' => $query->get()]);
+        return view('report', ['event' => $event, 'items' => $query->get()]);
     }
 }

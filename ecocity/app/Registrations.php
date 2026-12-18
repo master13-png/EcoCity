@@ -53,10 +53,10 @@ class Registrations
             ]);
             $this->seats->snapshot($booking, $people);
             if (! $wait) {
-                inform($people,"Регистрация подтверждена — $event->name");
+                inform($people, "Регистрация подтверждена — $event->name");
             }
 
-            return success(null,$wait ? 'Команда в листе ожидания' : 'Регистрация подтверждена');
+            return success(null, $wait ? 'Команда в листе ожидания' : 'Регистрация подтверждена');
         }, 3);
     }
 }

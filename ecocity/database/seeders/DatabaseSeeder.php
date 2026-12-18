@@ -118,7 +118,7 @@ class DatabaseSeeder extends Seeder
                     if ($id === 5 && $user === 5) {
                         continue;
                     }
-                    $this->add('participants',['booking_id' => $booking, 'user_id' => $user,
+                    $this->add('participants', ['booking_id' => $booking, 'user_id' => $user,
                         'present' => $id === 5 ? $user < 19 : null]);
                 }
             }

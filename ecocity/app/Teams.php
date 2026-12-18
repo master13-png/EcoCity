@@ -131,8 +131,8 @@ class Teams
                 return view('invite', compact('team'));
             }
             Gate::authorize('member');
-            $this->membership->join(auth()->id(),$team);
-            saveRow('invites',['uses' => $invite->uses + 1],$invite->id);
+            $this->membership->join(auth()->id(), $team);
+            saveRow('invites', ['uses' => $invite->uses + 1], $invite->id);
 
             return success("/teams/$team->id");
         }, 3);

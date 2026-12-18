@@ -80,5 +80,5 @@ function pageList($query, $size = 15)
 }
 function success($url = null, $message = 'Изменения сохранены')
 {
-    return ($url ? redirect($url) : back())->with('notice',$message);
+    return ($url ? redirect($url) : back())->with('notice', $message);
 }

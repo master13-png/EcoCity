@@ -71,7 +71,7 @@ class Seats
             if ($ids->isEmpty()) {
                 saveRow('bookings', ['status' => 'left'], $booking->id);
             } else {
-                $this->snapshot($booking->id,$ids);
+                $this->snapshot($booking->id, $ids);
             }
             $this->promote($event);
         }

@@ -77,8 +77,8 @@ class Membership
         $status = $accept ? 'yes' : 'no';
         saveRow('requests', compact('status', 'reason'), $id);
         if ($accept) {
-            $this->join($item->user_id,$team);
+            $this->join($item->user_id, $team);
         }
-        inform([$item->user_id],$team->name.' — '.Decision::from($status)->label().' '.$reason);
+        inform([$item->user_id], $team->name.' — '.Decision::from($status)->label().' '.$reason);
     }
 }
