@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+subject=$(head -n 1 "$1")
+case "$subject" in Merge*|Revert*) exit 0;; esac
+pattern='^(feat|fix|test|refactor|docs|style|perf|chore|build)'
+scope='(auth|teams|invites|events|registrations|waitlist|notifications|audit|reports|db|site)'
+echo "$subject" | grep -Eq "$pattern\($scope\)!?: .+[^.]$" &&
+[ "$(printf %s "$subject" | wc -m)" -le 72 ] &&
+! echo "$subject" | grep -Eiq ': (fix|update|wip|[0-9]+|правки|final[0-9]*)$' ||
+{ echo 'Use Conventional Commits with a specific summary (max 72 characters).' >&2; exit 1; }
+case "$subject" in
+    fix*) grep -Eq '^Fixes: [a-f0-9]{7,40}' "$1" || exit 1;;
+esac

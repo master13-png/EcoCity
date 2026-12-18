@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -eu
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+files=()
+while IFS= read -r -d '' f; do
+    case "$f" in
+        */.env.example) ;;
+        .env*|*/.env*) echo "$f:1 private environment file"; exit 1;;
+    esac
+    if [ "$(git cat-file -s ":$f")" -gt 1048576 ]; then
+        echo "$f:1 exceeds 1 MiB"
+        exit 1
+    fi
+    case "$f" in
+        *.php)
+            mkdir -p "$tmp/$(dirname "$f")"
+            git show ":$f" > "$tmp/$f"
+            php -l "$tmp/$f" >/dev/null
+            if grep -nE '(^|[^[:alnum:]_])(dd|dump|var_dump|ray) *\(' "$tmp/$f"; then
+                echo "$f contains debugging calls"
+                exit 1
+            fi
+            case "$f" in *.blade.php) ;; *) files+=("$f");; esac
+            ;;
+    esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if [ "${#files[@]}" -gt 0 ]; then
+    pint="$PWD/ecocity/vendor/bin/pint"
+    cd "$tmp"
+    php "$pint" --test -v "${files[@]}"
+fi
