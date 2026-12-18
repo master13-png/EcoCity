@@ -18,7 +18,7 @@ class EventRequest extends FormRequest
             'direction_id' => 'required|integer|exists:directions,id',
             'capacity' => 'required|integer|min:'.config('ecocity.min_team_size').'|max:1000',
             'starts' => $date,
-            'ends' => [$date, 'after:starts', function ($key, $value, $fail) {
+            'ends' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts', function ($key, $value, $fail) {
                 if (strtotime($value) - strtotime((string) $this->starts) > 43200) {
                     $fail('Не более 12 часов.');
                 }
