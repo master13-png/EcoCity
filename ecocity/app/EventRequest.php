@@ -29,7 +29,7 @@ class EventRequest extends FormRequest
         ];
     }
 
-    public function data()
+    public function eventData()
     {
         $data = $this->safe()->except(['image', 'version']);
         foreach (['starts', 'ends', 'opens', 'closes'] as $key) {
