@@ -130,9 +130,9 @@ class PlatformTest extends TestCase
 
     public function test_queue_skips_large_team()
     {
-        $this->asUser(6)->post('/events/3/wait')->assertSessionHasNoErrors();
-        $this->asUser(21)->post('/events/3/wait')->assertSessionHasNoErrors();
-        $this->asUser(13)->post('/events/3/cancel')->assertSessionHasNoErrors();
+        $this->asUser(6)->post('/events/3/wait')->assertRedirect()->assertSessionHasNoErrors();
+        $this->asUser(21)->post('/events/3/wait')->assertRedirect()->assertSessionHasNoErrors();
+        $this->asUser(13)->post('/events/3/cancel')->assertRedirect()->assertSessionHasNoErrors();
         foreach ([1 => 'yes', 2 => 'wait', 4 => 'yes'] as $team => $status) {
             $this->assertDatabaseHas('bookings', ['event_id' => 3, 'team_id' => $team, 'status' => $status]);
         }
@@ -154,7 +154,7 @@ class PlatformTest extends TestCase
     public function test_captain()
     {
         $this->asUser(1)->post('/teams/1/leave')->assertSessionHasErrors('operation');
-        $this->asUser(26)->post('/teams/6/leave')->assertSessionHasNoErrors();
+        $this->asUser(26)->post('/teams/6/leave')->assertRedirect()->assertSessionHasNoErrors();
         $this->assertNotNull(recordOf('teams', 6)->ended);
     }
 
@@ -172,14 +172,14 @@ class PlatformTest extends TestCase
 
     public function test_void_requests()
     {
-        $this->asUser(28)->post(self::INVITE.'1')->assertSessionHasNoErrors();
+        $this->asUser(28)->post(self::INVITE.'1')->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(2, rows('requests')->where('user_id', 28)->where('status', 'voided')->count());
     }
 
     public function test_volunteer()
     {
         Mail::fake();
-        $this->asUser(31)->post('/applications/2', ['decision' => 'yes'])->assertSessionHasNoErrors();
+        $this->asUser(31)->post('/applications/2', ['decision' => 'yes'])->assertRedirect()->assertSessionHasNoErrors();
         $user = User::whereEmail('guest1@example.org')->firstOrFail();
         $this->assertTrue((bool) $user->temporary);
         $this->assertDatabaseHas('requests', ['team_id' => 4, 'user_id' => $user->id]);
@@ -191,7 +191,7 @@ class PlatformTest extends TestCase
         Queue::fake();
         $this->asUser(31)->post('/events/1/status', [
             'status' => 'cancelled', 'reason' => 'Штормовое предупреждение',
-        ])->assertSessionHasNoErrors();
+        ])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(2, rows('bookings')->where('event_id', 1)->where('status', 'cancelled')->count());
         Queue::assertPushed(SendQueuedMailable::class, 12);
     }
@@ -214,6 +214,6 @@ class PlatformTest extends TestCase
         foreach ([1, 0] as $count) {
             $this->artisan('events:close-registrations')->expectsOutput("Закрыто мероприятий: $count")->assertSuccessful();
         }
-        $this->assertDatabaseHas('bookings',['event_id' => 3, 'status' => 'expired']);
+        $this->assertDatabaseHas('bookings', ['event_id' => 3, 'status' => 'expired']);
     }
 }
