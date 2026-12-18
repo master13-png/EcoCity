@@ -1,6 +1,7 @@
 <?php
 
 use App\AccountController;
+use App\Applications;
 use App\Catalog;
 use Illuminate\Support\Facades\Route;
 
@@ -24,3 +25,10 @@ Route::get('/events', [Catalog::class, 'index']);
 Route::get('/events/{id}', fn (int $id) => view('event', [
     'event' => Catalog::query()->where('events.id', $id)->firstOrFail(),
 ]))->whereNumber('id');
+Route::view('/volunteer', 'volunteer');
+Route::view('/volunteer/thanks', 'thanks');
+Route::post('/volunteer', [Applications::class, 'submit']);
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    Route::get('/applications', [Applications::class, 'index']);
+    Route::post('/applications/{id}', [Applications::class, 'review']);
+});
