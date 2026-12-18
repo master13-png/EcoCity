@@ -1,0 +1,19 @@
+<?php
+
+namespace App;
+
+class Headers
+{
+    public function handle($request, $next)
+    {
+        $response = $next($request);
+        $response->headers->add([
+            'X-Frame-Options' => 'DENY',
+            'X-Content-Type-Options' => 'nosniff',
+            'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            'Content-Security-Policy' => "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",
+        ]);
+
+        return $response;
+    }
+}

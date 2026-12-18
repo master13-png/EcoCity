@@ -32,3 +32,12 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
     Route::get('/applications', [Applications::class, 'index']);
     Route::post('/applications/{id}', [Applications::class, 'review']);
 });
+Route::get('/sitemap.xml', fn () => response()->view('sitemap')->header('Content-Type', 'application/xml'));
+Route::get('/robots.txt', function () {
+    $rules = "User-agent: *\n";
+    foreach (['profile', 'teams', 'users', 'applications', 'notifications', 'audit', 'reports', 'invite', 'events/new'] as $path) {
+        $rules .= "Disallow: /$path\n";
+    }
+
+    return response($rules.'Sitemap: '.url('sitemap.xml'))->header('Content-Type', 'text/plain');
+});
