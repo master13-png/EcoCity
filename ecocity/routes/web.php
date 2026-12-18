@@ -4,6 +4,7 @@ use App\AccountController;
 use App\Applications;
 use App\Catalog;
 use App\EventAdmin;
+use App\Inbox;
 use App\Registrations;
 use App\Teams;
 use Illuminate\Support\Facades\Route;
@@ -64,3 +65,8 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
 });
 Route::post('/events/{id}/{action}/{target?}', [Registrations::class, 'handle'])
     ->middleware('auth')->whereNumber(['id', 'target'])->whereIn('action', ['register', 'wait', 'cancel', 'remove']);
+Route::middleware('auth')->group(function () {
+    Route::view('/notifications', 'notifications');
+    Route::post('/notifications/{id?}', [Inbox::class, 'mark'])->whereNumber('id');
+    Route::get('/audit', [Inbox::class, 'audit'])->middleware('can:admin');
+});
