@@ -3,6 +3,8 @@
 use App\AccountController;
 use App\Applications;
 use App\Catalog;
+use App\EventAdmin;
+use App\Registrations;
 use App\Teams;
 use Illuminate\Support\Facades\Route;
 
@@ -52,3 +54,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/teams/{id}', fn (int $id) => view('team', ['team' => recordOf('teams', $id)]))->whereNumber('id');
     Route::post('/teams/{id}/{action}/{target?}', [Teams::class, 'action'])->whereNumber(['id', 'target']);
 });
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    foreach (['/events/new', '/events/{id}/edit'] as $url) {
+        Route::get($url, [EventAdmin::class, 'edit']);
+        Route::post($url, [EventAdmin::class, 'save']);
+    }
+    Route::post('/events/{id}/{action}', [EventAdmin::class, 'action'])
+        ->whereIn('action', ['status', 'delete', 'attendance']);
+});
+Route::post('/events/{id}/{action}/{target?}', [Registrations::class, 'handle'])
+    ->middleware('auth')->whereNumber(['id', 'target'])->whereIn('action', ['register', 'wait', 'cancel', 'remove']);
