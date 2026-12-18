@@ -3,6 +3,7 @@
 use App\AccountController;
 use App\Applications;
 use App\Catalog;
+use App\Teams;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -17,7 +18,6 @@ Route::middleware('auth')->group(function () {
     Route::view('/profile/password', 'account');
     Route::post('/profile/password', [AccountController::class, 'password']);
     Route::post('/logout', [AccountController::class, 'logout']);
-    Route::redirect('/teams', '/profile');
 });
 Route::get('/', [Catalog::class, 'home']);
 Route::view('/about', 'about');
@@ -40,4 +40,15 @@ Route::get('/robots.txt', function () {
     }
 
     return response($rules.'Sitemap: '.url('sitemap.xml'))->header('Content-Type', 'text/plain');
+});
+Route::get('/invite/{token}', [Teams::class, 'invitation']);
+Route::middleware('auth')->group(function () {
+    Route::post('/invite/{token}', [Teams::class, 'invitation']);
+    Route::get('/teams', [Teams::class, 'index']);
+    foreach (['/teams/new', '/teams/{id}/edit'] as $url) {
+        Route::get($url, [Teams::class, 'edit']);
+        Route::post($url, [Teams::class, 'save']);
+    }
+    Route::get('/teams/{id}', fn (int $id) => view('team', ['team' => recordOf('teams', $id)]))->whereNumber('id');
+    Route::post('/teams/{id}/{action}/{target?}', [Teams::class, 'action'])->whereNumber(['id', 'target']);
 });
