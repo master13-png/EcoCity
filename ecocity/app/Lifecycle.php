@@ -50,7 +50,7 @@ class Lifecycle
                 if ($status === 'cancelled') {
                     saveRow('bookings', ['status' => 'cancelled'], $booking->id);
                     $users = roster($booking->team_id);
-                    $message = "Мероприятие «$event->name» отменено. $reason";
+                    $message = "Мероприятие «{$event->name}» отменено. $reason";
                     inform($users, $message);
                     foreach (rows('users')->whereIn('id', $users)->pluck('email') as $email) {
                         Mail::to($email)->queue((new Cancellation($message))->afterCommit());

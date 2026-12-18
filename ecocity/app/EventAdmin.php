@@ -18,7 +18,7 @@ class EventAdmin
         Gate::authorize('admin');
 
         return DB::transaction(function () use ($r, $seats, $id) {
-            $data = $r->data();
+            $data = $r->eventData();
             $old = $id ? recordOf('events', $id, true) : null;
             $data['version'] = ($old->version ?? 0) + 1;
             if ($old) {

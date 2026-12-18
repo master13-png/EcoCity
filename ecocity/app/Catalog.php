@@ -74,8 +74,8 @@ class Catalog
             'команд' => rows('teams')->whereNull('ended')->count(),
             'мероприятий завершено' => rows('events')->where('status', 'done')->count(),
             'участий' => rows('participants')->join('bookings', 'booking_id', '=', 'bookings.id')
-                ->join('events', 'event_id', '=', 'events.id')->where('events.status','done')
-                ->where('bookings.status','yes')->where('present',true)->count(),
+                ->join('events', 'event_id', '=', 'events.id')->where('events.status', 'done')
+                ->where('bookings.status', 'yes')->where('present', true)->count(),
         ]);
     }
 }

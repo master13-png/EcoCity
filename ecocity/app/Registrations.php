@@ -19,7 +19,7 @@ class Registrations
                 abort_unless($booking->event_id === $id && $booking->active_team, 404);
                 abort_unless(in_array($event->status, ['open', 'closed']), 403);
                 saveRow('bookings', ['status' => 'removed', 'reason' => $r->reason], $target);
-                inform(roster($booking->team_id), "Исключение из «$event->name». $r->reason");
+                inform(roster($booking->team_id), "Исключение из «{$event->name}». $r->reason");
                 $this->seats->promote($event);
 
                 return success();
@@ -53,10 +53,10 @@ class Registrations
             ]);
             $this->seats->snapshot($booking, $people);
             if (! $wait) {
-                inform($people,"Регистрация подтверждена — $event->name");
+                inform($people, "Регистрация подтверждена — $event->name");
             }
 
-            return success(null,$wait ? 'Команда в листе ожидания' : 'Регистрация подтверждена');
+            return success(null, $wait ? 'Команда в листе ожидания' : 'Регистрация подтверждена');
         }, 3);
     }
 }

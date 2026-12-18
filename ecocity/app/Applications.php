@@ -71,7 +71,7 @@ class Applications
             saveRow('applications', ['status' => $r->decision, 'reason' => $r->validated('reason')], $id);
             Mail::to($a->email)->send(new Letter($message));
 
-            return success(null,$result);
+            return success(null, $result);
         });
     }
 }
