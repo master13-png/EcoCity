@@ -1,9 +1,9 @@
 <?php
 
 use App\AccountController;
+use App\Catalog;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login');
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'account')->name('login');
     Route::view('/register', 'account');
@@ -18,3 +18,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AccountController::class, 'logout']);
     Route::redirect('/teams', '/profile');
 });
+Route::get('/', [Catalog::class, 'home']);
+Route::view('/about', 'about');
+Route::get('/events', [Catalog::class, 'index']);
+Route::get('/events/{id}', fn (int $id) => view('event', [
+    'event' => Catalog::query()->where('events.id', $id)->firstOrFail(),
+]))->whereNumber('id');
